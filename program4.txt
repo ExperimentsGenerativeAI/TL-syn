@@ -1,0 +1,11 @@
+VARIABLES
+   HList l1,l2; //hybrid lists
+   IList l3; //integer lists
+   BList l4; //Boolean lists
+   Integer i,j;
+   Boolean b;
+
+ASSIGNMENTS
+   i = times(2,b);
+   j = add(true,3);                         //error
+   l2=append(append([],[l4]),[]);

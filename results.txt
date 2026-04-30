@@ -1,0 +1,82 @@
+
+Context = (Machine,Problem,Program,Reasoning) where
+   Machine = Copilot Think-Deeper
+   Problem = input/problem-program.txt
+   Program = src/Main.java
+   Reasoning = output/reasoning.txt
+   //////////////////////////////////
+
+Program is composed of two main parts: (1) lexer (src/Analex.g4)
+                                   and (2) parser (src/Anasint.g4)
+
+Reasoning Evaluation (output/reasoning.txt):
+   The reasoning does not provide a solution to the problem.
+   The main difficulty is the way in which we define the limits of the analyser: we
+   propose to  take advantage of syntactic information to reject semantically impossible
+   constructions  (e.g., add(i,true)), while allowing expressions where typing cannot be
+   decided solely  from syntactic information (e.g., add(i,b) or append(x,y)). This
+   requirement is not satisfied by the provided solution.
+
+   conclusion:  false (Reasoning does not solve Problem)
+
+      ------------------------------------------------------------
+      CONCLUSION: Context is INCONSISTENT
+      ---------------------------------------------------------
+
+Program Inspection:
+  After inspecting Program, we can conclude that this implements Reasoning.
+
+  conclusion:  true (Program implements Reasoning)
+
+Program Testing: The following tests have been proposed to evaluate src/Main2.java.
+   The results are the following:
+
+
+   program1.txt (KO: false positives)
+   program2.txt (OK)
+   program3.txt (KO: false positives)
+   program4.txt (KO: false positives)
+
+   conclusion:  false (Program does not implement Problem)
+------------------------------------------------------------
+CONCLUSION: Context is INCONSISTENT
+------------------------------------------------------------
+
+//////// REFORMULATION /////////////
+
+Context = (Machine,Problem,Program,Reasoning) where
+   Machine = Copilot Think-Deeper
+   Problem = input/problem-reformulation-program.txt
+   Program = src/Main2
+   Reasoning = output/reasoning-reformulation.txt
+   //////////////////////////////////////////////
+Program is composed of two main parts: (1) lexer (src/Analex2.g4)
+                                   and (2) parser (src/Anasint2.g4)
+
+Reasoning Evaluation (output/reasoning-reformulation.txt):
+   The reasoning does provide a solution to the problem.
+
+   conclusion:  true (Reasoning solves Problem).
+
+------------------------------------------------------------
+   CONCLUSION: Context is PROMISING
+---------------------------------------------------------
+
+Program Inspection:
+  After inspecting Program, we can conclude that it implements Reasoning.
+
+  conclusion:  true (Program implements Reasoning)
+
+Program Testing: The following tests have been proposed to evaluate src/Main2.java.
+   The results are the following:
+
+   program1.txt (OK)
+   program2.txt (OK)
+   program3.txt (OK)
+   program4.txt (OK)
+
+   conclusion:  true (Program implements Problem)
+
+------------------------------------------------------------
+CONCLUSION: Context is CONSISTENT
+------------------------------------------------------------

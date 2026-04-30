@@ -1,0 +1,51 @@
+Reasoning and Design Decisions
+The provided ANTLR v4 lexer and parser successfully solve the construction problem by
+adhering to the specified constraints, particularly the requirement to avoid "false positives"
+in expressions using syntactic information.
+
+The main design decisions are outlined below:
+Strict Lexer/Parser Separation: As required, no literal strings (e.g., '=', ';') are used in
+the parser grammar. Every single token, including keywords (VARIABLES, add), punctuation
+(LPAREN), and operators (ASSIGN), is explicitly defined in RLexer.g4. This improves
+maintainability and modularity.
+
+Syntactic Type Enforcement: The central challenge was to make the parser reject expressions
+with obvious type errors, like add(i, true). A simple, permissive expression rule would parse
+this structure, leaving the type error to be found in a later semantic analysis phase (e.g.,
+using a Visitor). However, the prompt requires the parser to reject it based on syntactic
+information.
+To achieve this, the grammar is split into three distinct categories of expression rules:
+int_expr, bool_expr, and list_expr.
+The rule for an integer-producing function, such as add, is defined to only accept arguments
+that conform to the int_expr rule: ADD_KW LPAREN int_expr COMMA int_expr RPAREN.
+The int_expr rule is defined to match integer literals (INTEGER), other integer-producing
+functions (add(...)), or variables (ID). Crucially, it does not match boolean literals
+(true, false) or boolean-producing functions (and(...)).
+Consequently, when the parser encounters add(i, true), it successfully matches the first
+argument i as an int_expr (via the ID alternative). However, it fails to match the second
+argument true against the int_expr rule, causing a parse error. This correctly identifies
+the expression as a "false positive" and rejects it.
+The expression add(i, j) is correctly parsed because both i and j are valid ID tokens,
+which are permissible alternatives within the int_expr rule. The determination of whether
+j was declared as an Integer is a semantic check outside the scope of this syntactic
+validation.
+Handling of Variables (ID ambiguity): A variable (ID) can hold a value of any type. Therefore,
+the ID token is included as a valid alternative in all three typed expression rules (int_expr,
+bool_expr, list_expr). This creates a technical ambiguity for an expression that is just a
+single variable. ANTLR resolves this by choosing the first alternative in the top-level expr
+rule that matches, which is int_expr. While this means a lone variable is always parsed as an
+int_expr, it does not compromise the primary goal of validating function call arguments. The
+grammar remains robust for its main purpose.
+Recursive Expression Definitions: The grammar correctly models nested expressions (e.g.,
+add(1, times(2, i))). This is handled by the recursive nature of the rules, where an
+int_expr can be a function call that itself takes int_expr arguments. Since the recursive
+calls appear after a token (LPAREN), the rules are not left-recursive and can be processed by
+ANTLR's parser.
+Hybrid List Support: The HList type allows for elements of mixed Integer and Boolean types.
+The grammar supports this via the list_literal rule, which specifies that its elements can
+be any general expr. This expr rule can then branch to parse an int_expr, a bool_expr, or a
+list_expr, allowing for heterogeneous collections like [add(i,2), or(false,b)].
+
+In conclusion, the chosen design directly leverages ANTLR's parsing mechanism to enforce
+type constraints based on the syntactic category of literals and function calls, thereby
+fulfilling all requirements of the problem statement.

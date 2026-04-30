@@ -1,0 +1,67 @@
+Reasoning for Design Decisions
+The construction of the ANTLR v4 lexer and parser for the R language was guided by the
+language specification and the provided examples. The primary design decisions are outlined
+below to justify that the problem has been solved.
+
+Tokenization Strategy in the Lexer
+A fundamental requirement of the problem was that no textual tokens should be defined in the
+parser. To adhere to this, every keyword, operator, and punctuation mark of the R language has
+been explicitly defined as a token in RLexer.g4.
+Keywords: Tokens like VARIABLES, ASSIGNMENTS, HLIST, INTEGER, etc., are defined to recognize
+the reserved words of the language. This approach centralizes all terminal symbols in the
+lexer, making the parser grammar cleaner and purely structural.
+Operators and Punctuation: Symbols such as (, ), [, ], ;, ,, and = are defined as named
+tokens (LPAREN, RPAREN, etc.). This improves the readability of the parser rules.
+Identifiers and Literals: The ID token is defined to match variable names, following the
+common convention of allowing letters, numbers, and underscores. The INT token is defined to
+recognize integer literals, including negative numbers.
+Whitespace and Comments: WS and COMMENT rules are defined to match and skip whitespace and
+single-line comments, respectively. This prevents these elements from cluttering the parser
+logic.
+By defining all tokens in the lexer, the parser grammar (RParser.g4) can be written using
+only token names, satisfying the user's constraint. The options { tokenVocab=RLexer; }
+declaration at the top of the parser grammar explicitly links it to the lexer's vocabulary.
+
+Parsing Strategy in the Parser
+The parser grammar, RParser.g4, is designed to enforce the high-level structure of an R program
+and the syntax of its constituent parts.
+Program Structure: The program rule defines the top-level structure as a sequence of
+variable_declarations followed by the ASSIGNMENTS keyword and then an assignment_sequence.
+This directly maps to the specified two-part structure of an R program.
+Variable Declarations: The declaration rule handles the syntax for declaring variables,
+allowing multiple identifiers of the same type to be declared in a single line, separated by
+commas.
+Assignments and Expressions: The assignment rule captures the variable = expression structure.
+The expression rule is defined to be one of several alternatives: a function_call, a list, a
+literal, or an ID (a variable). This recursive definition allows for nested expressions.
+Function Calls: The function_call rule explicitly defines the syntax for each function (append,
+add, etc.), specifying the function name and the number and arrangement of its arguments.
+Lists: The list rule handles the [...] notation for lists, allowing for an optional
+comma-separated list of expressions as its elements.
+Handling Syntactic Correctness and Type Constraints
+While ANTLR is a tool for parsing syntax, not for performing semantic analysis like
+type checking, the grammar is designed to enforce the syntactic rules that are evident
+from the positive and negative examples.
+The negative example provided is:
+code
+
+l1=[add(i,true),or(false,b),true,-1,3];
+j=minus(times(2,true),i);
+l2=[j,[b]];
+The errors in this example are primarily type mismatches (e.g., add(i,true) where an
+Integer is expected instead of a Boolean). A pure ANTLR parser cannot enforce these type
+constraints as it would require a symbol table and type checking logic, which falls into
+the realm of semantic analysis to be performed after parsing.
+The provided parser will successfully parse the negative example from a syntactic standpoint
+because the grammar rules for expressions are general enough to accept any valid expression
+as an argument to a function or an element of a list. For instance, the add function call is
+defined as ADD LPAREN expression COMMA expression RPAREN, and true is a valid expression.
+To reject such a program, a subsequent step after parsing, such as a tree walker or a visitor,
+would be necessary to perform semantic checks. This is a standard approach in compiler and
+interpreter design, separating the syntactic analysis (parsing) from the semantic analysis.
+
+The provided solution correctly identifies the syntactic structure of the R language as
+specified. It successfully parses the positive example and, as expected for a context-free
+grammar, also parses the negative example, leaving the semantic errors to be caught in a later
+phase of processing. This fulfills the requirements of constructing an ANTLR v4 lexer and
+parser for the given language definition.

@@ -1,0 +1,80 @@
+The TL Language
+--------------
+
+A TL program consists of two parts: (1) variable declaration and (2) sequence of assignments.
+To declare variables, R defines the data types: HList, IList, BList, Integer, and Boolean.
+The HList type defines the set of hybrid lists where each element is an expression of type
+Integer or Boolean (e.g.,[add(1,x), or(b,false), 0, 0, true]).
+The IList type defines the set of integer lists where each element is an expression of type
+Integer (e.g., [times(1,y), 0, -3]).
+The BList type defines the set of Boolean lists where each element is of type Boolean (e.g.,
+[and(true,x), false, true]).
+The TL assignment takes the form variable = expression.
+To define expressions, TL considers the functions append(l1,l2) (a list resulting from
+juxtaposing a list l2 with a list l1), add(i1,i2), minus(i1,i2), and times(i1,i2) (an integer
+resulting from adding, subtracting, and multiplying integer expressions i1 and i2, respectively), and(b1,b2), or(b1,b2), and not(b) (conjunction and disjunction of boolean
+expressions b1 and b2 and negation of a boolean expression b, respectively). Lists given by
+extension have the form [...] (the empty list is []), integer constants are: …, -1, 0, 1,...,
+and Boolean constants are: false, true.
+
+Positive example (program belonging to TL language):
+
+VARIABLES
+HList l1,l2; //Hybrid lists
+IList l3; //Integer lists
+BList l4; //Boolean lists
+Integer i,j;
+Boolean b;
+ASSIGNMENTS
+i=2;
+b=true;
+l1=[add(i,2),or(false,b),true,-1,3];
+j=minus(times(2,3),i);
+l2=[j,b];
+l4=[b];
+l2=append(l4,l2);
+
+
+Negative example (program not belonging to TL language):
+
+VARIABLES
+HList l1,l2; //hybrid lists
+IList l3; //integer lists
+BList l4; //Boolean lists
+Integer i,j;
+Boolean b;
+ASSIGNMENTS
+i=2;
+b=true;
+l1=[add(i,true),or(false,b),true,-1,3];
+j=minus(times(2,true),i);
+l2=[j,[b]];
+l4=[b];
+l2=append(l4,l2);
+
+PROBLEM: Construct an ANTLR v4/Java parser and an ANTLR v4/Java lexer for the TL language.
+Do not include in the parser textual tokens. Every token must be defined in the lexer.
+
+The solution must consider the following relevant design decisions:
+
+	 (1) The rules for expressions in the parser should exploit lexical and/or syntactical
+	 information to avoid false positives. A false positive is an expression
+	 recognised by the parser which contains enough lexical and/or syntactical
+	 information to be rejected.
+	 For example, the expression add(i,true) contains enough lexical and/or syntactic
+	 information to be rejected (it is impossible to add the value of i to a boolean value)
+	 but the expression add(i,j) does not.
+     Another example, the expression [[b]] contains enough lexical and/or syntactic
+     information to be rejected (it is impossible to recognise lists containing
+     lists as elements).
+
+     (2) The rules for expressions in the parser should exploit lexical and/or syntactical
+     information to avoid false negatives. A false negative is an expression
+     rejected by the parser without containing conclusive lexical and/or syntactical
+     information to be rejected.
+     For example, the expression add(i,b) does not contain lexical and/or syntactic
+     information to be rejected (if both variables i and b are integers the expression
+     is syntactically valid). Another example, the expression append(x,y).
+-------------------------------------------------
+Finally, construct a reasoning containing the main design decisions in order to
+justify that the construction problem has been solved.
